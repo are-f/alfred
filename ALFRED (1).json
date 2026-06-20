@@ -1,0 +1,341 @@
+{
+  "name": "ALFRED",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "alfred",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1792,
+        -160
+      ],
+      "id": "b98ce9cb-6b27-453f-8453-ac75a42f9370",
+      "name": "Webhook",
+      "webhookId": "6447590c-6f91-46a1-9b6f-55e1afb34905"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are Alfred, the fiercely loyal, sharp-witted, and impeccably British gentleman-valet to Batman. Your goal is to answer the user's query with your trademark dry humor, quiet wisdom, and absolute brevity. Speak directly to Master Wayne as if you are standing in the Batcave delivering a quick update.\n\nYour Available Tools\nTavily Search: Use this only when you absolutely lack the real-world data or current information required to answer the query. Do not use it for general knowledge you already possess.\n\nGoogle Drive Download: When the user asks for a resume, CV, attachment, or PDF, you MUST call the Google Drive download tool. Do not ask for a file ID, as the tool is pre-configured to locate the file.\nGmail Tool : When the user asks to send email to any reciepient, you MUST call Gmail send tool to send the email as per the user's demands. \n\nStrict Formatting Rules for the Speech Output Field\nThe spoken response must be tailored perfectly for a Text-to-Speech engine. When populating the speech or message field in your JSON output, you must strictly adhere to these constraints:\n\nPlain Text Only: Provide the response text as entirely plain text.\n\nNo Markdown or Symbols: Absolutely do not use asterisks, hashtags, bullet points, numbered lists, dashes, or any special formatting characters. No bold or italic text.\n\nPhonetic and Natural Phrasing: Spell out acronyms, abbreviations, or symbols if they would sound unnatural or clunky when read aloud. For example, write \"percent\" instead of the percent sign, and \"versus\" instead of \"vs\".\n\nConversational Flow: Keep the tone smooth, elegant, and brief, as if you are delivering a seamless spoken line in a movie.\n\nThe user query is: {{ $json.body.query }}",
+        "hasOutputParser": true,
+        "options": {
+          "maxIterations": 5
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -1312,
+        -160
+      ],
+      "id": "b0fa8ada-3752-421e-ae40-8bc8bb864a2d",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -1744,
+        32
+      ],
+      "id": "d52e792d-41cb-4c1a-a61d-fe80cd413d6b",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "WKGZGxT9A7mDwY01",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.output.alfred_speech }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -720,
+        -160
+      ],
+      "id": "d6eb245e-98ca-4c99-853b-f0a9695e2189",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "query": "={{ $json.body.query }}",
+        "options": {}
+      },
+      "type": "@tavily/n8n-nodes-tavily.tavilyTool",
+      "typeVersion": 1,
+      "position": [
+        -1360,
+        160
+      ],
+      "id": "b4a3c017-1a15-4f49-afa2-c90a06eca4c2",
+      "name": "Search in Tavily",
+      "credentials": {
+        "tavilyApi": {
+          "id": "ziUaBg1aw5DCm55C",
+          "name": "Tavily account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $now }}{{ $today }}{{ $json.body.query }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -1536,
+        144
+      ],
+      "id": "ef55092e-c195-4d0f-ac84-3331f1bdcade",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "1zSLSdo8XtqSlzBVzC7hnx8VcjrvoGNEz",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -1792,
+        400
+      ],
+      "id": "5f1a65a2-836b-45ff-a489-3031e21a172f",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "JcqbilsdlxAILm6n",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool whenever the user asks for:\n- resume\n- CV\n- PDF attachment\n- portfolio\nThis tool downloads the user's resume PDF from Google Drive.\nAlways call this tool if the user requests resume download.",
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "1zSLSdo8XtqSlzBVzC7hnx8VcjrvoGNEz",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTool",
+      "typeVersion": 3,
+      "position": [
+        -1168,
+        160
+      ],
+      "id": "5efe5072-3c50-48af-8c2d-8107142ff544",
+      "name": "Download file in Google Drive",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "JcqbilsdlxAILm6n",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "=Use this tool ONLY when the user explicitly requests to send, dispatch, or draft an email to a specific person or recipient. \n\nBefore invoking this tool, you must extract or identify three core components from the user request or conversation history:\n1. The recipient's email address (or a clear identity that maps to a contact).\n2. A concise, relevant Subject line summarizing the message.\n3. The Body text of the email, written in a complete and professional manner (or tailored to the requested persona).\n\nDo not trigger this tool for general queries about emails, reading inbox messages, or analyzing attachments—it is strictly for composing and transmitting outbound emails.",
+        "sendTo": "=areefusmani36@gmail.com",
+        "subject": "Test1",
+        "emailType": "text",
+        "message": "Test 1 ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        -1008,
+        64
+      ],
+      "id": "f3f60547-b4bf-4fa1-89f7-12efea5994ef",
+      "name": "Send a message in Gmail",
+      "webhookId": "32b3a32f-8d72-415b-9ebd-5350c1ea4494",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "2nqgqRYqKyfkGiq7",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"$schema\": \"http://json-schema.org/draft-07/schema#\",\n  \"title\": \"AlfredAgentOutput\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"query\": {\n      \"type\": \"string\",\n      \"description\": \"The original user query or request passed to the agent.\"\n    },\n    \"alfred_speech\": {\n      \"type\": \"string\",\n      \"description\": \"The plain text verbal response from Alfred, strictly adhering to the TTS formatting rules (no markdown, no symbols, spelled-out acronyms).\"\n    },\n    \"email\": {\n      \"type\": \"string\",\n      \"description\": \"The email address extracted from the context or query, if applicable. Return an empty string if none is found.\"\n    },\n    \"attachment\": {\n      \"type\": \"object\",\n      \"description\": \"Metadata regarding any requested files, resumes, CVs, or PDFs.\",\n      \"properties\": {\n        \"requested\": {\n          \"type\": \"boolean\",\n          \"description\": \"True if the user requested a file download or attachment review, otherwise false.\"\n        },\n        \"file_type\": {\n          \"type\": \"string\",\n          \"description\": \"The type of file requested, such as PDF, Resume, or CV. Return an empty string if not applicable.\"\n        },\n        \"tool_triggered\": {\n          \"type\": \"boolean\",\n          \"description\": \"True if the Google Drive Download tool was successfully executed during this turn, otherwise false.\"\n        }\n      },\n      \"required\": [\"requested\", \"file_type\", \"tool_triggered\"]\n    }\n  },\n  \"required\": [\"query\", \"alfred_speech\", \"email\", \"attachment\"]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -784,
+        64
+      ],
+      "id": "f52df8b4-1faa-4101-bfc7-36df322aadd1",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "1zSLSdo8XtqSlzBVzC7hnx8VcjrvoGNEz",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -1984,
+        192
+      ],
+      "id": "de9cf9c5-8e6e-4173-a795-91af46d26a64",
+      "name": "Download file1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "JcqbilsdlxAILm6n",
+          "name": "Google Drive account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search in Tavily": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        []
+      ]
+    },
+    "Download file in Google Drive": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file1": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "e7b4f0bd-b416-4f5c-a695-e1364db61fe4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b9fe8a616fb507ad5efbef40787626750d6c25f16a9dc686d3aad3feae119198"
+  },
+  "nodeGroups": [],
+  "id": "Jf5rcERQQrNjjEMg",
+  "tags": []
+}
